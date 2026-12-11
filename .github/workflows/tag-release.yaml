@@ -32,7 +32,7 @@ jobs:
         working-directory: config-repo
         run: |
           # Set repo URL and target tag in production ArgoCD app
-          sed -i -e "s|repoURL:.*|repoURL: ${{ vars.CONFIG_REPO }}|" \
+          sed -i -e "s|repoURL:.*|repoURL: ${{ github.server_url }}/${{ vars.CONFIG_REPO }}.git|" \
             -e "s|targetRevision:.*|targetRevision: \"${{ github.ref_name }}\"|" \
             argocd/apps/production-application.yaml
 
