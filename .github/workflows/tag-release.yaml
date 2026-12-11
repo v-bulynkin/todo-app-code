@@ -1,0 +1,55 @@
+---
+# When a tag is pushed to code-repo, update the production ArgoCD application
+# in config-repo to point to the new tag.
+
+name: Tag release
+on:
+  push:
+    tags:
+      - "*"
+
+jobs:
+  update-production-revision:
+    name: Update production revision
+    runs-on: ubuntu-latest
+
+    steps:
+      # PAT stored in code-repo secrets to get access to the config-repo
+      - name: Checkout config-repo
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ vars.CONFIG_REPO }}
+          ref: main
+          path: config-repo
+          token: ${{ secrets.PAT }}
+
+      - name: Install kustomize
+        uses: alexellis/arkade-get@master
+        with:
+          kustomize: latest
+
+      - name: Update production application
+        working-directory: config-repo
+        run: |
+          # Set repo URL and target tag in production ArgoCD app
+          sed -i -e "s|repoURL:.*|repoURL: ${{ vars.CONFIG_REPO }}|" \
+            -e "s|targetRevision:.*|targetRevision: \"${{ github.ref_name }}\"|" \
+            argocd/apps/production-application.yaml
+
+          # Set image tags in production overlay.
+          # Images were already built by main.yaml when this commit was pushed to main.
+          cd overlays/production
+          kustomize edit set image IMG_APP=${{ secrets.DOCKERHUB_USERNAME }}/todo-app:${{ github.sha }}
+          kustomize edit set image IMG_BACKEND=${{ secrets.DOCKERHUB_USERNAME }}/todo-backend:${{ github.sha }}
+          kustomize edit set image IMG_BROADCASTER=${{ secrets.DOCKERHUB_USERNAME }}/todo-broadcaster:${{ github.sha }}
+
+      - name: Commit, tag and push to config-repo
+        working-directory: config-repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          git add -A
+          git commit -m "Production release ${{ github.ref_name }}"
+          git tag -a "${{ github.ref_name }}" -m "Synced from code-repo"
+          git push origin main "${{ github.ref_name }}"

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo App</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            margin: 0;
+            padding-top: 20px;
+            font-family: sans-serif;
+            overflow-x: hidden;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+        }
+
+        img {
+            max-width: 400px;
+            max-height: 400px;
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .input-container {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            margin-bottom: 20px;
+            width: 60%;
+            min-width: 280px;
+        }
+
+        input[type="text"] {
+            flex-grow: 1;
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .send-btn {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 0 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 4px;
+            white-space: nowrap;
+            transition: background-color 0.2s;
+        }
+
+        .send-btn:hover {
+            background-color: #218838;
+        }
+
+        .send-btn:active {
+            background-color: #1e7e34;
+            transform: translateY(1px);
+        }
+
+        h2 {
+            width: 100%;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .todo-list {
+            width: 100%;
+            list-style: none;
+            padding: 0 20px;
+            margin: 0;
+        }
+
+        .todo-item {
+            background-color: #f0f0f0;
+            border-left: 6px solid #28a745;
+            padding: 15px 20px;
+            margin-bottom: 2px;
+            font-weight: bold;
+            width: 100%;
+            text-align: left;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .todo-item.done {
+            background-color: #f0f0f0;
+            border-left: 6px solid #999;
+            color: #666;
+        }
+
+        .todo-item.done .todo-text {
+            text-decoration: line-through;
+        }
+
+        .todo-text {
+            flex-grow: 1;
+        }
+
+        .mark-done-btn {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            font-size: 14px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+            white-space: nowrap;
+            margin-left: 10px;
+        }
+
+        .mark-done-btn:hover {
+            background-color: #0056b3;
+        }
+
+        .delete-btn {
+            background-color: transparent;
+            color: #dc3545;
+            border: 1px solid #dc3545;
+            padding: 6px 10px;
+            font-size: 14px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background-color 0.2s, color 0.2s;
+            white-space: nowrap;
+            margin-left: 20px;
+        }
+
+        .delete-btn:hover {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .done-label {
+            color: #28a745;
+            font-weight: bold;
+            font-size: 14px;
+            white-space: nowrap;
+            margin-left: 10px;
+            text-decoration: none;
+        }
+
+        .caption {
+            margin-top: auto; 
+            margin-bottom: 15px;
+            font-size: 0.85rem;
+            font-style: italic;
+            width: 100%;
+            text-align: center;
+            color: #555;
+        }
+
+        .break-btn {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 4px;
+            display: block;
+            margin: 20px auto;
+            transition: background-color 0.2s;
+        }
+
+        .break-btn:hover {
+            background-color: #c82350;
+        }
+
+        .error-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #fef6f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .error-container {
+            background-color: #fce7e8;
+            border: 1px solid #dcb4e4;
+            border-radius: 12px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .error-title {
+            color: #832221;
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .error-subtitle {
+            color: #832221;
+            font-size: 18px;
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>Todo App</h1>
+    <img src="{{ image_url }}" alt="Random Image">
+    
+    <!-- Input field -->
+    <div class="input-container">
+        <input type="text" id="todo-input" placeholder="Enter a new todo (max {{ todo_max_length }} characters)">
+        <button id="send-btn" class="send-btn">Send</button>
+    </div>
+    <div id="error-message" style="color: red; text-align: center; margin-bottom: 10px; min-height: 1.2em; font-size: 0.9rem;"></div>
+
+    <!-- Todos list -->
+    <h2>Todos</h2>
+    <ul id="todo-list" class="todo-list">
+    </ul>
+
+    <button id="break-btn" class="break-btn">break the app</button>
+
+    <!-- Footer -->
+    <div class="caption">DevOps with Kubernetes 2026</div>
+
+    <div id="error-overlay" class="error-overlay" style="display: none;">
+        <div class="error-container">
+            <div class="error-title">System Failure</div>
+            <div class="error-subtitle">The Todo App is currently unhealthy. Please wait for recovery.</div>
+        </div>
+    </div>
+
+<script>
+    const todoList = document.getElementById('todo-list');
+    const todoInput = document.getElementById('todo-input');
+    const sendBtn = document.getElementById('send-btn');
+    const breakBtn = document.getElementById('break-btn');
+    const errorOverlay = document.getElementById('error-overlay');
+    const API_URL = '{{ backend_base_url }}{{ route_suffix }}/todos';
+    const BACKEND_URL = '{{ backend_base_url }}{{ route_suffix }}';
+
+    async function fetchTodos() {
+        try {
+            const response = await fetch(API_URL);
+            const todos = await response.json();
+            todoList.innerHTML = '';
+            todos.forEach(todo => {
+                const li = document.createElement('li');
+                li.className = 'todo-item' + (todo.done ? ' done' : '');
+
+                const textSpan = document.createElement('span');
+                textSpan.className = 'todo-text';
+                textSpan.textContent = todo.task;
+                li.appendChild(textSpan);
+
+                if (todo.done) {
+                    const doneLabel = document.createElement('span');
+                    doneLabel.className = 'done-label';
+                    doneLabel.textContent = 'Done';
+                    li.appendChild(doneLabel);
+                } else {
+                    const btn = document.createElement('button');
+                    btn.className = 'mark-done-btn';
+                    btn.textContent = 'Mark done';
+                    btn.addEventListener('click', () => markDone(todo.id));
+                    li.appendChild(btn);
+                }
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'delete-btn';
+                deleteBtn.textContent = '❌';
+                deleteBtn.title = 'Delete todo';
+                deleteBtn.addEventListener('click', () => deleteTodo(todo.id, todo.task));
+                li.appendChild(deleteBtn);
+
+                todoList.appendChild(li);
+            });
+        } catch (err) {
+            console.error('Error fetching todos:', err);
+        }
+    }
+
+    async function markDone(id) {
+        try {
+            const response = await fetch(`${API_URL}/${id}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ done: true })
+            });
+            if (response.ok) {
+                await fetchTodos();
+            } else {
+                console.error('Error marking todo as done:', response.statusText);
+            }
+        } catch (err) {
+            console.error('Error marking todo as done:', err);
+        }
+    }
+
+    async function deleteTodo(id, task) {
+        const confirmed = confirm(`Delete "${task}"?`);
+        if (!confirmed) return;
+
+        try {
+            const response = await fetch(`${API_URL}/${id}`, {
+                method: 'DELETE'
+            });
+            if (response.ok) {
+                await fetchTodos();
+            } else {
+                console.error('Error deleting todo:', response.statusText);
+            }
+        } catch (err) {
+            console.error('Error deleting todo:', err);
+        }
+    }
+
+    todoInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            sendBtn.click();
+        }
+    });
+
+    sendBtn.addEventListener('click', async () => {
+        const todoText = todoInput.value.trim();
+        if (!todoText) return;
+
+        try {
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ todo: todoText })
+            });
+            const errorMsgDiv = document.getElementById('error-message');
+            if (response.ok) {
+                todoInput.value = '';
+                await fetchTodos();
+                errorMsgDiv.textContent = '';
+            } else {
+                const errorData = await response.json();
+                console.error('Error adding todo:', response.statusText, errorData);
+                errorMsgDiv.textContent = errorData.message || 'Error adding todo';
+            }
+        } catch (err) {
+            console.error('Error adding todo:', err);
+        }
+    });
+
+    breakBtn.addEventListener('click', async () => {
+        try {
+            const response = await fetch(`${BACKEND_URL}/break`, {
+                method: 'POST'
+            });
+            if (response.ok) {
+                errorOverlay.style.display = 'flex';
+            }
+        } catch (err) {
+            console.error('Error breaking app:', err);
+        }
+    });
+
+    async function checkHealth() {
+        try {
+            const response = await fetch(`${BACKEND_URL}/healthz`);
+            if (response.status === 500) {
+                errorOverlay.style.display = 'flex';
+            } else {
+                errorOverlay.style.display = 'none';
+            }
+        } catch (err) {
+            console.error('Error checking health:', err);
+        }
+    }
+
+    // Check health on startup
+    checkHealth();
+
+    // Load todos on startup
+    fetchTodos();
+</script>
+</body>
+</html>
