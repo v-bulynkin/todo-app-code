@@ -72,9 +72,8 @@ jobs:
       - name: Update staging application
         working-directory: config-repo
         run: |
-          # Set repo URL in staging ArgoCD app
-          sed -i -e "s|repoURL:.*|repoURL: ${{ github.server_url }}/${{ vars.CONFIG_REPO }}.git|" \
-            argocd/apps/staging-application.yaml
+          # Set repoURL in all ArgoCD apps
+          find argocd -type f -exec sed -i -e "s|repoURL:.*|repoURL: ${{ github.server_url }}/${{ vars.CONFIG_REPO }}.git|" {} \;
 
           # Set image tags in staging overlay
           cd overlays/staging
