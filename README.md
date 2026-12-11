@@ -41,4 +41,4 @@ Source code for the todo application microservices.
 | Secret | `DOCKERHUB_USERNAME` | Docker Hub username |
 | Secret | `DOCKERHUB_PASSWORD` | Docker Hub password |
 | Secret | `PAT` | Personal access token for working with config-repo |
-| Variable | `CONFIG_REPO` | Config repo URL (HTTPS clone URL) |
+| Variable | `CONFIG_REPO` | Config repo URL (`v-bulynkin/todo-app-config`) |
